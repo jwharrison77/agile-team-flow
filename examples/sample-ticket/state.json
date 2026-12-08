@@ -1,0 +1,47 @@
+{
+  "id": "draft-export-csv",
+  "title": "Export expenses as CSV",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
+  "lane": "Maintenance",
+  "has_ui": "yes",
+  "skip_prototype": false,
+  "tracker_synced": false,
+  "next_ids": { "D": 4, "C": 6 },
+  "open_items": [
+    { "id": "D1", "kind": "decision", "text": "Which expenses does an export include?", "owner": "Product Owner", "blocks": "Gate", "status": "answered", "answer": "User chosen date range, default current month", "answered_by": "Product Owner", "answered_on": "2026-12-02" },
+    { "id": "D2", "kind": "decision", "text": "Confirm lane: Maintenance?", "owner": "Product Owner + Stakeholder", "blocks": "Gate", "status": "answered", "answer": "Maintenance confirmed", "answered_by": "Product Owner with Stakeholder", "answered_on": "2026-12-02" },
+    { "id": "D3", "kind": "decision", "text": "Include deleted expenses?", "owner": "Product Owner", "blocks": "Gate", "status": "answered", "answer": "No, active expenses only", "answered_by": "Product Owner", "answered_on": "2026-12-02" },
+    { "id": "C1", "kind": "copy", "text": "Export button label", "owner": "copywriter", "blocks": "Gate", "status": "answered", "answer": "See copy.md", "answered_by": "Product Owner", "answered_on": "2026-12-03" },
+    { "id": "C2", "kind": "copy", "text": "Empty range message", "owner": "copywriter", "blocks": "Gate", "status": "answered", "answer": "See copy.md", "answered_by": "Product Owner", "answered_on": "2026-12-03" },
+    { "id": "C3", "kind": "copy", "text": "In progress announcement", "owner": "copywriter", "blocks": "Gate", "status": "answered", "answer": "See copy.md", "answered_by": "Product Owner", "answered_on": "2026-12-03" },
+    { "id": "C4", "kind": "copy", "text": "Success toast", "owner": "copywriter", "blocks": "Gate", "status": "answered", "answer": "See copy.md", "answered_by": "Product Owner", "answered_on": "2026-12-03" },
+    { "id": "C5", "kind": "copy", "text": "Failure message", "owner": "copywriter", "blocks": "Gate", "status": "answered", "answer": "See copy.md", "answered_by": "Product Owner", "answered_on": "2026-12-03" }
+  ],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": "ux-spec.md",
+    "copy": "copy.md",
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    { "at": "2026-12-02T09:10:00", "stage": "Intake", "note": "Folder created from /run-ticket" },
+    { "at": "2026-12-02T09:14:00", "stage": "PM", "note": "Draft complete; 3 decisions, 4 copy needs" },
+    { "at": "2026-12-02T09:15:00", "stage": "Blocked", "note": "Waiting on Product Owner for D1 to D3" },
+    { "at": "2026-12-02T13:40:00", "stage": "PM", "note": "Fold: D1 to D3 answered" },
+    { "at": "2026-12-02T13:52:00", "stage": "UX", "note": "Spec complete; 5 copy slots (C5 added for failure)" },
+    { "at": "2026-12-03T10:05:00", "stage": "PM", "note": "Fold: approved copy C1 to C5" },
+    { "at": "2026-12-03T10:12:00", "stage": "Gate", "note": "Gate passed; brief written" },
+    { "at": "2026-12-03T10:40:00", "stage": "Prototype", "note": "Built locally; 1 difference noted" },
+    { "at": "2026-12-03T11:02:00", "stage": "QA Plan", "note": "Test plan written; retest burden low" },
+    { "at": "2026-12-03T11:05:00", "stage": "Ready for Dev", "note": "Tracker write offered; held by user" }
+  ],
+  "paused": null,
+  "created": "2026-12-02T09:10:00",
+  "updated": "2026-12-03T11:05:00"
+}

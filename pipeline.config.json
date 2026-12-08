@@ -1,0 +1,21 @@
+{
+  "product": {
+    "name": "Your Product",
+    "audience": "Describe your primary users in one line",
+    "stack": "React, TypeScript, Tailwind"
+  },
+  "tracker": {
+    "type": "none",
+    "notes": "Set to github, jira, linear, clickup, or similar once its MCP server is connected in Claude Code. 'none' means ticket.md is the final artifact.",
+    "defaultList": "",
+    "readOnly": []
+  },
+  "prototype": {
+    "dir": "prototypes",
+    "publish": {
+      "enabled": false,
+      "repoPath": "",
+      "baseUrl": ""
+    }
+  }
+}
