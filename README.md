@@ -4,8 +4,7 @@
 
 > AI writes specs fast. It also fills every gap with a confident guess. Agile Team Flow is built around the opposite habit: agents surface open questions, route them to the person who owns the call, and refuse to move a ticket forward until it is actually ready.
 
-<!-- Demo GIF: record it with docs/demo/RECORDING.md, then uncomment the next line -->
-<!-- ![Demo: an idea going through the Agile Team Flow pipeline](docs/demo/demo.gif) -->
+![Demo: an idea going through the Agile Team Flow pipeline](docs/demo/demo.gif)
 
 ## Who it's for
 
