@@ -32,6 +32,8 @@ Run the checklist. Every item must pass.
 - [ ] Related tickets referenced by title
 - [ ] Decision log checked; nothing already decided is reopened
 
+⚠️ Assumptions do not fail the Gate. Only open 🚨 DECISION REQUIRED items do. Carry every assumption into the brief so developers can see it.
+
 If all pass, write `brief.md` from `templates/brief.md`, carrying content forward from the ticket and spec without inventing anything. Omit sections with no real content. If the feature truly needs an architecture answer, that is an Open Decision for the Tech Lead, not a section you fill in.
 
 If any fail, do not write a brief. Return `Result: blocked` and list each failed item plainly.

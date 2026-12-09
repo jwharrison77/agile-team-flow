@@ -29,6 +29,7 @@ Write `qa-plan.md` from `templates/qa-plan.md`:
 - Impact checks: test every notification or communication the ticket touches, or state "No communications impact to test."
 - Not testable from UI: what data state, role, or backend condition is needed
 - Anything in `build-notes.md` that differs from the brief gets its own check
+- If the feature produces a file people open in a spreadsheet (CSV or Excel), test that values starting with =, +, - or @ are not run as formulas.
 - Retest burden line
 
 Keep it short enough that a real person will use it. Every step is completable by a non developer. Expected outcomes are specific; "it works" is never acceptable.
@@ -56,6 +57,6 @@ Prescribe fixes, decide priority or lane, invent unrealistic edge cases, or expa
 
 ## Routing
 
-Business rule gap: Decision for the Product Owner. Design question: note for ux-ui. Feasibility: Decision for the Tech Lead.
+Business rule gap that blocks a test (you cannot say what the expected result is): Decision for the Product Owner. Any other gap: test against a sensible default and mark it ⚠️ Assumption. Design question: note for ux-ui. Feasibility: Decision for the Tech Lead.
 
 End with the HANDOFF block from `templates/handoff.md`, exactly. Plan complete: `Next: delivery-orchestrator` only if the user asked for a release readiness note, otherwise `Next: none`.

@@ -1,0 +1,314 @@
+{
+  "id": "draft-expense-csv-export",
+  "title": "Export expenses as CSV",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
+  "lane": "Maintenance",
+  "has_ui": "yes",
+  "skip_prototype": false,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 5,
+    "C": 9
+  },
+  "open_items": [
+    {
+      "id": "D1",
+      "kind": "decision",
+      "text": "Confirm intake lane (proposed Maintenance)",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Maintenance, confirmed by the Product Owner and the Stakeholder / Project Manager",
+      "answered_by": "Product Owner, Stakeholder / Project Manager",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "Q1-14",
+      "kind": "question",
+      "text": "14 Product Owner questions from PM draft (who, where, scope, columns, formats, receipts, size limits, file name, empty state, audit, platform, evidence, existing exports)",
+      "owner": "Product Owner",
+      "blocks": "PM refine",
+      "status": "answered",
+      "answer": "1 own expenses only; 2 button on main expense list; 3 date range picked at export, default this month; 4 everything except deleted; 5 Date, Description, Category, Amount, Currency, Notes, no custom fields; 6 YYYY-MM-DD, no currency symbols, original amount only; 7 receipts left out; 8 always immediate download, no maximum; 9 expenses-<start>-to-<end>.csv; 10 let them try, then say nothing in range; 11 no audit; 12 mobile and desktop; 13 skipped; 14 no existing export",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "C1",
+      "kind": "copy",
+      "text": "Export control label",
+      "owner": "Copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved as written in copy.md",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "C2",
+      "kind": "copy",
+      "text": "No expenses to export message",
+      "owner": "Copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved as written in copy.md",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "C3",
+      "kind": "copy",
+      "text": "Export failed message",
+      "owner": "Copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved as written in copy.md",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "C4",
+      "kind": "copy",
+      "text": "Export in progress indicator (delivered later version dropped)",
+      "owner": "Copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved as written in copy.md",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "C5",
+      "kind": "copy",
+      "text": "Date range choice: title, start and end labels, confirm, cancel, default this month",
+      "owner": "Copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved as written in copy.md",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "C6",
+      "kind": "copy",
+      "text": "Invalid date range error",
+      "owner": "Copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved as written in copy.md",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "D2",
+      "kind": "decision",
+      "text": "Feasibility: always immediate download with no maximum, desktop and mobile",
+      "owner": "Tech Lead, then Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Up to 10,000 expenses download right away. Above that, no export; tell the user to pick a shorter date range.",
+      "answered_by": "Tech Lead",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "D3",
+      "kind": "decision",
+      "text": "Feasibility: export on mobile as well as desktop (depends on Q6 of round 2)",
+      "owner": "Tech Lead, then Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Yes, export works on mobile (phone web browser). System knows count before download; Cancel stops export, no file later",
+      "answered_by": "Tech Lead",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "Q2-1-7",
+      "kind": "question",
+      "text": "Round 2 PO questions: range date basis, this month default, currency format, amount format and negatives, row order, meaning of mobile, status column",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "1 expense date; 2 1st of month through today; 3 currency code (USD); 4 1234.50, refunds -25.00; 5 oldest first; 6 phone web browser only, no app; 7 no Status column",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "C7",
+      "kind": "copy",
+      "text": "Too many expenses (over 10,000) in range: nothing exported, pick a shorter date range",
+      "owner": "Copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved as written in copy.md",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "D4",
+      "kind": "decision",
+      "text": "Product Owner accepts the 10,000 limit (replaces no maximum) and approves copy C1 to C7",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Accept 10,000 limit; approve copy C1 to C8 as written; approve 'Select'; C7 shows 10,000",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "C8",
+      "kind": "copy",
+      "text": "Success toast naming the downloaded file",
+      "owner": "Copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved as written in copy.md",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "Q3-8",
+      "kind": "question",
+      "text": "Confirm 10 working assumptions (a) to (j): roles, future dates, inclusive range, list filters, two decimals, same date order, blank cells, limit counting, file name dates, general CSV",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "All (a) to (j) confirmed. (d) clarified: export uses only the dialog date range; list filters ignored; helper text does not mention filters",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "Q9",
+      "kind": "question",
+      "text": "Changes to expenses during a running export: snapshot at Download CSV (A) or latest at finish (B)",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Snapshot at the moment Download CSV is selected; later changes appear in the next export",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    },
+    {
+      "id": "Q10",
+      "kind": "question",
+      "text": "Whose today for the default range: device date (A) or product's existing today convention (B)",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Use the product's existing 'today' for that user (as when prefilling a new expense date); if none exists, the device date",
+      "answered_by": "Product Owner",
+      "answered_on": "2026-12-09"
+    }
+  ],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": "drift.md",
+    "ux_spec": "ux-spec.md",
+    "copy": "copy.md",
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    {
+      "at": "2026-12-09T15:12:18",
+      "stage": "Intake",
+      "note": "Folder created from /run-ticket"
+    },
+    {
+      "at": "2026-12-09T15:12:18",
+      "stage": "PM",
+      "note": "Delegated to product-manager (draft mode)"
+    },
+    {
+      "at": "2026-12-09T15:20:00",
+      "stage": "Blocked",
+      "note": "PM draft returned needs-input: 14 questions, D1 lane, C1 to C4 copy deferred until answers"
+    },
+    {
+      "at": "2026-12-09T15:35:00",
+      "stage": "PM",
+      "note": "Answers received via /answer (Q1 to Q14, D1). Fold mode started; C1 to C4 still open"
+    },
+    {
+      "at": "2026-12-09T15:50:00",
+      "stage": "Blocked",
+      "note": "PM fold done. 7 new PO questions, D2 and D3 to Tech Lead, copy C1 to C6 sent to copywriter"
+    },
+    {
+      "at": "2026-12-09T16:05:00",
+      "stage": "Blocked",
+      "note": "D1 cosigned by Stakeholder; D2 answered by Tech Lead (10,000 limit). C7 added. Fold started"
+    },
+    {
+      "at": "2026-12-09T16:25:00",
+      "stage": "UX",
+      "note": "D1 and D2 folded; copy C1 to C7 drafted, awaiting PO approval; UX spec started"
+    },
+    {
+      "at": "2026-12-09T16:45:00",
+      "stage": "Blocked",
+      "note": "UX spec done. C8 added; copywriter checking C1 to C7 against surfaces. Waiting on D3, D4, round 2 questions"
+    },
+    {
+      "at": "2026-12-09T16:55:00",
+      "stage": "Blocked",
+      "note": "Copy C1 to C8 final drafts ready for PO approval (D4)"
+    },
+    {
+      "at": "2026-12-09T17:05:00",
+      "stage": "PM",
+      "note": "All open items answered (D3, D4, round 2 Q1 to Q7, copy C1 to C8 approved). Final fold started"
+    },
+    {
+      "at": "2026-12-09T17:25:00",
+      "stage": "Blocked",
+      "note": "Final fold done. PO asked to confirm assumptions (a) to (j). UX spec and copy.md refresh started"
+    },
+    {
+      "at": "2026-12-09T17:40:00",
+      "stage": "Blocked",
+      "note": "UX spec refreshed; copy.md marked approved. Gate waits only on PO assumptions (a) to (j)"
+    },
+    {
+      "at": "2026-12-09T17:50:00",
+      "stage": "PM",
+      "note": "PO confirmed assumptions (a) to (j); fold before Gate"
+    },
+    {
+      "at": "2026-12-09T18:05:00",
+      "stage": "Blocked",
+      "note": "Assumptions folded. Gate held on Q9 and Q10; UX spec wording refresh started"
+    },
+    {
+      "at": "2026-12-09T18:20:00",
+      "stage": "PM",
+      "note": "Q9 and Q10 answered (recommendations accepted). Fold, then Gate"
+    },
+    {
+      "at": "2026-12-09T18:40:00",
+      "stage": "Gate",
+      "note": "Q9 and Q10 folded, UX spec current. Gate started"
+    },
+    {
+      "at": "2026-12-09T18:55:00",
+      "stage": "Prototype",
+      "note": "Gate passed, brief.md READY FOR BUILD. Prototype build started"
+    },
+    {
+      "at": "2026-12-09T19:10:00",
+      "stage": "QA Plan",
+      "note": "Prototype built in prototypes/expense-csv-export, verified desktop and phone, review gate passed. Not published. QA plan started"
+    },
+    {
+      "at": "2026-12-09T19:30:00",
+      "stage": "Ready for Dev",
+      "note": "QA plan written. Prototype double announcement fixed. No tracker configured; ticket.md is the final artifact"
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-09T15:12:18",
+  "updated": "2026-12-09T19:30:00"
+}

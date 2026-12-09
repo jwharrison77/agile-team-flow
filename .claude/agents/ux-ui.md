@@ -36,7 +36,8 @@ Run the review gate in `ux-standards.md`. If the ticket as written would violate
 
 ## Routing
 
-- Business rule, scope, or lane question: Decision for the Product Owner or lane owner
+- Ask only about what blocks your work. For anything else, pick a sensible default, record it as a ⚠️ Assumption, and keep going.
+- Business rule, scope, or lane question that blocks the design: Decision for the Product Owner or lane owner. If the design works with a sensible default, use it and mark it ⚠️ Assumption.
 - Technical feasibility of an interaction: Decision for the Tech Lead
 - Final wording: list under `Copy needed`
 - Never decide these yourself.

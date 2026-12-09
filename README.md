@@ -56,7 +56,7 @@ The main Claude Code session acts as the **Conductor**. It routes work between a
 | Delivery Orchestrator | Whether it's ready, plus the Implementation Brief | Scope, design, feasibility |
 | QA | Risk first test plans, testability review, bug triage | Fixes, priority |
 
-👉 See a full run in [`examples/sample-ticket/`](examples/sample-ticket/): one feature request taken all the way from rough idea to test plan.
+👉 See two full runs: the annotated walkthrough in [`examples/sample-ticket/`](examples/sample-ticket/), one feature request taken from rough idea to test plan, and a real, unedited run in [`examples/real-run-export-csv/`](examples/real-run-export-csv/).
 
 ## Quick start
 

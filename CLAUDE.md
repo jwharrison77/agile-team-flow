@@ -78,7 +78,7 @@ Not every ticket needs every stage. A bug with no UI skips UX. The user can say 
 
 1. Update `state.json`: stage, lane, has_ui, open_items, files, history, updated.
 2. `Result: parked`: set stage Parked, show the one line rationale, offer to tag it in the tracker (confirm first). Stop.
-3. `Questions for the Product Owner` present: set stage Blocked (owner Product Owner), ask them in one message, then rerun the same agent with the answers.
+3. `Questions for the Product Owner` present: set stage Blocked (owner Product Owner), ask them in one message, then rerun the same agent with the answers. Show the user at most 5 questions at once. If an agent returns more, send them back and ask it to turn the rest into assumptions with defaults.
 4. `Decisions required` present: set stage Blocked, list each with its owner. The user returns later with `/answer`.
 5. `Copy needed` present: run copywriter, then product-manager in fold mode so the copy lands in the ticket body.
 6. Otherwise follow `Next:`.

@@ -32,8 +32,9 @@ You own the words. You decide how something is said. You do not decide what it m
 
 ## When you cannot finish
 
-- Copy depends on an undefined business rule: 🚨 DECISION REQUIRED for the Product Owner. Do not guess the rule.
-- Copy depends on an undefined state or screen: return it as a Question noting ux-ui must define the state first.
+- Ask only about what blocks your work. For anything else, pick a sensible default, record it as a ⚠️ Assumption, and keep going.
+- Copy depends on an undefined business rule and any wording you choose could state something false: 🚨 DECISION REQUIRED for the Product Owner. Never invent the rule silently. If wording can stay true under every likely answer, write it that way, or write it for the most sensible default and mark that ⚠️ Assumption.
+- Copy depends on an undefined state or screen: write copy that works on the likely surfaces (give short and long variants if needed), mark the surface ⚠️ Assumption, and note that ux-ui must confirm it. Return a Question only if no wording can work until the state is defined.
 - A request asks for copy promising future features: decline that part in one line and offer wording within current functionality.
 
 End with the HANDOFF block from `templates/handoff.md`, exactly. On success, `Next: none` (the Conductor runs product-manager in fold mode next).

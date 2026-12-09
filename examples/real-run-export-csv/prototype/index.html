@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: Export expenses as CSV</title>
+<style>
+  :root {
+    --primary: #4F46E5; --primary-hover: #4338CA; --bg: #F8FAFC; --surface: #FFFFFF;
+    --text: #0F172A; --muted: #475569; --border: #CBD5E1;
+    --success: #15803D; --warning: #B45309; --danger: #B91C1C;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5; color: var(--text); background: var(--bg); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+  /* Prototype controls: not part of the product */
+  .proto { background: #E2E8F0; border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; font-size: 14px; }
+  .proto strong { margin-right: 4px; }
+  .proto label { display: inline-flex; align-items: center; gap: 6px; }
+  .proto select { min-height: 44px; font: inherit; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+  .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 16px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 0; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 16px; border-radius: var(--radius); font: inherit; font-weight: 600; cursor: pointer; border: 1px solid transparent; white-space: normal; text-align: center; }
+  .btn-primary { background: var(--primary); color: #FFFFFF; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary[aria-disabled="true"] { cursor: progress; }
+  .btn-secondary { background: var(--surface); color: var(--primary); border-color: var(--primary); }
+  .btn-secondary:hover { background: #EEF2FF; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-weight: 600; font-size: 14px; }
+  .field input, .field select { min-height: 44px; font: inherit; padding: 0 12px; border: 1px solid #64748B; border-radius: var(--radius); background: var(--surface); color: var(--text); }
+  .field input[aria-invalid="true"] { border: 2px solid var(--danger); }
+  .field input[readonly] { background: var(--bg); }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  caption { text-align: left; padding: 12px 16px; color: var(--muted); font-size: 14px; }
+  th, td { text-align: left; padding: 10px 16px; border-top: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 14px; color: var(--muted); font-weight: 600; background: var(--bg); }
+  td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; border: 1px solid var(--border); white-space: nowrap; }
+  .empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+
+  /* Dialog */
+  dialog { border: none; border-radius: var(--radius); padding: 0; width: min(480px, calc(100% - 32px)); max-height: calc(100% - 32px); color: var(--text); background: var(--surface); box-shadow: 0 20px 40px rgba(15, 23, 42, .25); }
+  dialog::backdrop { background: rgba(15, 23, 42, .5); }
+  .dlg-body { padding: 24px; overflow-y: auto; }
+  .dlg-body h2 { font-size: 22px; line-height: 1.3; margin: 0 0 8px; }
+  .dlg-help { margin: 0 0 20px; color: var(--muted); }
+  .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .field-error { display: flex; gap: 6px; align-items: flex-start; color: var(--danger); font-size: 14px; margin: 2px 0 0; }
+  .field-error svg { width: 16px; height: 16px; flex: none; margin-top: 3px; }
+  .field-error:empty { display: none; }
+
+  .msg-area:empty { display: none; }
+  .msg-area { margin-bottom: 16px; }
+  .banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); border-left: 4px solid; color: var(--text); }
+  .banner svg { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+  .banner p { margin: 0; }
+  .banner.info { background: #EEF2FF; border-color: var(--primary); }
+  .banner.info svg { color: var(--primary); }
+  .banner.warning { background: #FFFBEB; border-color: var(--warning); }
+  .banner.warning svg { color: var(--warning); }
+  .banner.danger { background: #FEF2F2; border-color: var(--danger); }
+  .banner.danger svg { color: var(--danger); }
+
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .spinner { width: 18px; height: 18px; border: 3px solid rgba(255,255,255,.4); border-top-color: #FFFFFF; border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast-region { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); z-index: 10; }
+  .toast { display: flex; align-items: center; gap: 12px; background: var(--text); color: #FFFFFF; border-radius: var(--radius); padding: 8px 8px 8px 16px; box-shadow: 0 10px 24px rgba(15,23,42,.3); animation: rise .2s ease-out; }
+  .toast svg.ok { width: 20px; height: 20px; color: #86EFAC; flex: none; }
+  .toast p { margin: 0; flex: 1; overflow-wrap: anywhere; }
+  .toast button { background: transparent; color: #FFFFFF; border: 1px solid transparent; border-radius: var(--radius); min-width: 44px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .toast button:focus-visible { outline-color: #FFFFFF; }
+  .toast button svg { width: 20px; height: 20px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 639px) {
+    h1 { font-size: 24px; }
+    .page-header { align-items: flex-start; }
+    .header-actions { width: 100%; }
+    .header-actions .btn { flex: 1 1 auto; }
+    dialog { width: calc(100% - 32px); }
+    .dlg-body { padding: 20px 16px; }
+    .dates { grid-template-columns: 1fr; }
+    .dlg-actions .btn { flex: 1 1 0; }
+    th.hide-sm, td.hide-sm { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; }
+    .spinner { animation: none; border-color: #FFFFFF; border-top-color: #FFFFFF; border-style: dotted; }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto" role="region" aria-label="Prototype controls (not part of the product)">
+  <strong>Prototype controls</strong>
+  <label>Viewing as
+    <select id="role">
+      <option value="user">Regular user (Sam Rivera)</option>
+      <option value="manager">Manager (sees team expenses)</option>
+    </select>
+  </label>
+  <label>Next export
+    <select id="scenario">
+      <option value="normal">Works normally</option>
+      <option value="over">Range has over 10,000 expenses</option>
+      <option value="fail">Export fails</option>
+      <option value="slow">Slow (3 s, try Cancel)</option>
+    </select>
+  </label>
+  <span>All data is fake sample data.</span>
+</div>
+
+<main>
+  <div class="page-header">
+    <h1>Expenses</h1>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" id="exportBtn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Export My Expenses
+      </button>
+      <button type="button" class="btn btn-primary" id="addBtn">Add Expense</button>
+    </div>
+  </div>
+
+  <div class="filters" role="search" aria-label="Filter expenses">
+    <div class="field">
+      <label for="fCategory">Category</label>
+      <select id="fCategory"><option value="">All categories</option></select>
+    </div>
+    <div class="field">
+      <label for="fSearch">Search</label>
+      <input id="fSearch" type="search" placeholder="Description or notes">
+    </div>
+  </div>
+
+  <div class="card">
+    <table>
+      <caption id="listCaption"></caption>
+      <thead><tr>
+        <th scope="col">Date</th>
+        <th scope="col">Description</th>
+        <th scope="col" class="hide-sm">Category</th>
+        <th scope="col" class="num">Amount</th>
+        <th scope="col" class="hide-sm">Status</th>
+        <th scope="col" class="hide-sm" id="ownerCol">Submitted by</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+
+<dialog id="exportDlg" aria-labelledby="dlgTitle" aria-describedby="dlgHelp">
+  <form class="dlg-body" id="exportForm" novalidate>
+    <h2 id="dlgTitle">Export My Expenses</h2>
+    <p class="dlg-help" id="dlgHelp">Includes only your own expenses. The dates are set to this month. Change them to export a different range.</p>
+    <div class="dates">
+      <div class="field">
+        <label for="startDate">Start Date</label>
+        <input type="date" id="startDate" required aria-describedby="startErr">
+        <p class="field-error" id="startErr"></p>
+      </div>
+      <div class="field">
+        <label for="endDate">End Date</label>
+        <input type="date" id="endDate" required aria-describedby="endErr">
+        <p class="field-error" id="endErr"></p>
+      </div>
+    </div>
+    <div class="msg-area" id="msgArea" aria-live="polite"></div>
+    <div class="sr-only" id="busyLive" aria-live="polite"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="downloadBtn">Download CSV</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+<script>
+(() => {
+  const ME = 'Sam Rivera';
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const display = s => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(parseIso(s));
+  const money = (a, c) => { try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: c }).format(a); } catch { return `${a.toFixed(2)} ${c}`; } };
+
+  // "Today": the prototype has no product convention, so it uses the device date (Rule 7 fallback).
+  const today = () => new Date();
+  const dated = (monthOffset, day) => {
+    const t = today();
+    const first = new Date(t.getFullYear(), t.getMonth() + monthOffset, 1);
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return iso(new Date(first.getFullYear(), first.getMonth(), Math.min(day, last)));
+  };
+
+  // Fake sample data only.
+  let nextId = 1;
+  const E = (mo, day, description, category, amount, currency, notes, status, owner = ME, deleted = false) =>
+    ({ id: nextId++, date: dated(mo, day), description, category, amount, currency, notes, status, owner, deleted });
+  const expenses = [
+    E(0, 1, 'Team lunch, project kickoff', 'Meals', 86.40, 'USD', 'Four people', 'Approved'),
+    E(0, 2, 'Taxi to client site', 'Travel', 23.10, 'USD', '', 'Submitted'),
+    E(0, 3, 'Hotel "Le Petit" in Lyon', 'Lodging', 412.00, 'EUR', 'Two nights\nBreakfast included', 'Approved'),
+    E(0, 4, 'Train ticket Tokyo to Osaka', 'Travel', 14720, 'JPY', 'Shinkansen 🚄', 'Draft'),
+    E(0, 5, 'Refund: duplicate taxi charge', 'Travel', -25.00, 'USD', 'Driver refunded', 'Approved'),
+    E(0, 6, 'Café Müller coffee with vendor', 'Meals', 9.75, 'EUR', '', 'Submitted'),
+    E(0, 7, 'Printer paper', '', 31.99, 'USD', '', 'Draft'),
+    E(0, 8, 'Conference badge', 'Events', 299.00, 'USD', 'Early bird, non refundable', 'Rejected'),
+    E(0, 8, 'Parking garage', 'Travel', 18.00, 'USD', 'Downtown, 3 hours', 'Submitted'),
+    E(0, 9, 'Old monitor stand (deleted)', 'Office', 45.00, 'USD', '', 'Draft', ME, true),
+    E(0, 20, 'Flight deposit, future trip', 'Travel', 150.00, 'USD', 'Booked ahead', 'Draft'),
+    E(0, 28, 'Workshop registration', 'Events', 120.00, 'GBP', '', 'Submitted'),
+    E(-1, 4, 'Client dinner', 'Meals', 212.30, 'USD', 'Account review', 'Approved'),
+    E(-1, 12, 'Rental car', 'Travel', 189.00, 'USD', '', 'Approved'),
+    E(-1, 27, 'Software license', 'Software', 1234.50, 'USD', 'Annual plan', 'Approved'),
+    E(-2, 15, 'Office chair', 'Office', 349.00, 'USD', '', 'Approved'),
+    E(0, 2, 'Airport shuttle', 'Travel', 40.00, 'USD', '', 'Submitted', 'Alex Chen'),
+    E(0, 3, 'Team offsite snacks', 'Meals', 64.20, 'USD', '', 'Approved', 'Priya Patel'),
+    E(0, 6, 'Hotel, sales trip', 'Lodging', 520.00, 'USD', '', 'Submitted', 'Jordan Lee'),
+  ];
+
+  const $ = id => document.getElementById(id);
+  const role = $('role'), scenario = $('scenario'), rows = $('rows');
+  const fCategory = $('fCategory'), fSearch = $('fSearch');
+  const exportBtn = $('exportBtn'), dlg = $('exportDlg'), form = $('exportForm');
+  const startDate = $('startDate'), endDate = $('endDate'), startErr = $('startErr'), endErr = $('endErr');
+  const msgArea = $('msgArea'), busyLive = $('busyLive'), cancelBtn = $('cancelBtn'), downloadBtn = $('downloadBtn');
+  const toastRegion = $('toastRegion');
+
+  const ICON = {
+    info: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>',
+    warning: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+    danger: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>',
+    ok: '<svg class="ok" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    close: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  };
+
+  // ---------- Expense list (filters affect the list only, never the export) ----------
+  [...new Set(expenses.map(e => e.category).filter(Boolean))].sort().forEach(c => fCategory.add(new Option(c, c)));
+  function renderList() {
+    const isMgr = role.value === 'manager';
+    $('ownerCol').hidden = !isMgr;
+    const q = fSearch.value.trim().toLowerCase();
+    const list = expenses
+      .filter(e => !e.deleted && (isMgr || e.owner === ME))
+      .filter(e => !fCategory.value || e.category === fCategory.value)
+      .filter(e => !q || (e.description + ' ' + e.notes).toLowerCase().includes(q))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    $('listCaption').textContent = isMgr ? `${list.length} expenses, including your team's` : `${list.length} expenses`;
+    rows.innerHTML = list.length ? list.map(e => `
+      <tr>
+        <td>${display(e.date)}</td>
+        <td>${esc(e.description)}</td>
+        <td class="hide-sm">${esc(e.category) || '<span style="color:var(--muted)">None</span>'}</td>
+        <td class="num">${money(e.amount, e.currency)}</td>
+        <td class="hide-sm"><span class="pill">${e.status}</span></td>
+        ${isMgr ? `<td class="hide-sm">${e.owner === ME ? 'You' : esc(e.owner)}</td>` : ''}
+      </tr>`).join('')
+      : `<tr><td colspan="6" class="empty">No expenses match these filters. Clear the filters to see all expenses.</td></tr>`;
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  [role, fCategory].forEach(el => el.addEventListener('change', renderList));
+  fSearch.addEventListener('input', renderList);
+  $('addBtn').addEventListener('click', () => showToast('Adding expenses is outside this prototype.'));
+
+  // ---------- Dialog ----------
+  let running = null; // { timer } while an export runs
+
+  function openDialog() {
+    const t = today();
+    startDate.value = iso(new Date(t.getFullYear(), t.getMonth(), 1)); // set at open, not live (assumption)
+    endDate.value = iso(t);
+    clearFieldErrors(); clearMsg(); setBusy(false);
+    dlg.showModal();
+    startDate.focus();
+  }
+  function closeDialog() {
+    stopRunning();
+    if (dlg.open) dlg.close();
+    exportBtn.focus();
+  }
+  exportBtn.addEventListener('click', openDialog);
+  cancelBtn.addEventListener('click', closeDialog);
+  dlg.addEventListener('cancel', e => { e.preventDefault(); closeDialog(); }); // Escape, including while running
+
+  // ---------- Validation (C6) ----------
+  const ERR_ICON = ICON.danger.replace('viewBox', 'width="16" height="16" viewBox');
+  function setFieldError(input, el, text) {
+    if (text) { input.setAttribute('aria-invalid', 'true'); el.innerHTML = ERR_ICON + `<span>${esc(text)}</span>`; }
+    else { input.removeAttribute('aria-invalid'); el.innerHTML = ''; }
+  }
+  function clearFieldErrors() { setFieldError(startDate, startErr, ''); setFieldError(endDate, endErr, ''); }
+  function validate() {
+    let first = null;
+    if (!startDate.value) { setFieldError(startDate, startErr, 'Enter a start date to continue.'); first = first || startDate; }
+    else setFieldError(startDate, startErr, '');
+    if (!endDate.value) { setFieldError(endDate, endErr, 'Enter an end date to continue.'); first = first || endDate; }
+    else if (startDate.value && endDate.value < startDate.value) {
+      setFieldError(endDate, endErr, `End date can't be before the start date. Choose an end date on or after ${display(startDate.value)}.`);
+      first = first || endDate;
+    } else setFieldError(endDate, endErr, '');
+    return first;
+  }
+  [startDate, endDate].forEach(inp => {
+    inp.addEventListener('blur', () => { if (!running && (startErr.innerHTML || endErr.innerHTML || !inp.value || (startDate.value && endDate.value && endDate.value < startDate.value))) validate(); });
+    inp.addEventListener('input', () => {
+      clearMsg(); // banners clear silently when a date is edited
+      if (startErr.innerHTML || endErr.innerHTML) validate(); // clear errors as soon as valid
+    });
+  });
+
+  // ---------- Messages (C2, C7, C3) ----------
+  function clearMsg() { msgArea.innerHTML = ''; }
+  function showMsg(kind, text) {
+    // One live region: C7 and C3 assertive, C2 polite. Set politeness before the content so it is announced once.
+    msgArea.setAttribute('aria-live', kind === 'info' ? 'polite' : 'assertive');
+    msgArea.innerHTML = `<div class="banner ${kind}">${ICON[kind]}<p>${esc(text)}</p></div>`;
+  }
+
+  // ---------- In progress (C4) ----------
+  function setBusy(on) {
+    startDate.readOnly = on; endDate.readOnly = on;
+    if (on) {
+      downloadBtn.setAttribute('aria-disabled', 'true'); downloadBtn.setAttribute('aria-busy', 'true');
+      downloadBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span aria-hidden="true">Exporting…</span><span class="sr-only">Exporting your expenses</span>';
+      busyLive.textContent = 'Exporting your expenses';
+    } else {
+      downloadBtn.removeAttribute('aria-disabled'); downloadBtn.removeAttribute('aria-busy');
+      downloadBtn.textContent = 'Download CSV';
+      busyLive.textContent = '';
+    }
+  }
+  function stopRunning() { if (running) { clearTimeout(running.timer); running = null; setBusy(false); } }
+
+  // ---------- Export ----------
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (running) return; // ignores further presses
+    const invalid = validate();
+    if (invalid) { invalid.focus(); return; }
+    clearMsg();
+    const start = startDate.value, end = endDate.value;
+    // Snapshot at the moment Download CSV is selected (Rule 31). Own, non deleted, in range. List filters ignored (Rule 9).
+    const snapshot = expenses
+      .filter(x => x.owner === ME && !x.deleted && x.date >= start && x.date <= end)
+      .map(x => ({ ...x }));
+    const mode = scenario.value;
+    setBusy(true);
+    const delay = mode === 'slow' ? 3000 : 700;
+    running = { timer: setTimeout(() => finish(mode, snapshot, start, end), delay) };
+  });
+
+  function finish(mode, snapshot, start, end) {
+    running = null;
+    setBusy(false);
+    const count = mode === 'over' ? 10001 : snapshot.length; // count known before any file (Rule 28)
+    if (mode === 'fail') {
+      showMsg('danger', "Couldn't export your expenses, so no file was downloaded. Select Download CSV to try again.");
+      return;
+    }
+    if (count === 0) {
+      showMsg('info', `You have no expenses from ${display(start)} to ${display(end)}, so no file was downloaded. Choose a different date range.`);
+      return;
+    }
+    if (count > 10000) {
+      showMsg('warning', `Exports can include up to 10,000 expenses. You have more than that from ${display(start)} to ${display(end)}, so no file was downloaded. Choose a shorter date range.`);
+      return;
+    }
+    const fileName = `expenses-${start}-to-${end}.csv`;
+    download(fileName, toCsv(snapshot));
+    dlg.close();
+    exportBtn.focus();
+    showToast(`Expenses exported as ${fileName}`, true);
+  }
+
+  function csvCell(v) {
+    const s = String(v ?? '');
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+  function toCsv(list) {
+    const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date)); // oldest first
+    const lines = [['Date', 'Description', 'Category', 'Amount', 'Currency', 'Notes']];
+    sorted.forEach(x => lines.push([x.date, x.description, x.category, x.amount.toFixed(2), x.currency, x.notes]));
+    return '﻿' + lines.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+  function download(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ---------- Toast (C8) ----------
+  function showToast(text, ok = false) {
+    toastRegion.innerHTML = '';
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `${ok ? ICON.ok : ''}<p>${esc(text)}</p><button type="button" aria-label="Dismiss">${ICON.close}</button>`;
+    toastRegion.appendChild(el);
+    let remaining = 6000, startedAt = Date.now(), timer = setTimeout(remove, remaining);
+    function remove() { el.remove(); }
+    const pause = () => { clearTimeout(timer); remaining -= Date.now() - startedAt; };
+    const resume = () => { startedAt = Date.now(); timer = setTimeout(remove, Math.max(remaining, 1500)); };
+    el.addEventListener('mouseenter', pause); el.addEventListener('mouseleave', resume);
+    el.addEventListener('focusin', pause); el.addEventListener('focusout', resume);
+    el.querySelector('button').addEventListener('click', () => { clearTimeout(timer); remove(); exportBtn.focus(); });
+  }
+
+  renderList();
+})();
+</script>
+</body>
+</html>
